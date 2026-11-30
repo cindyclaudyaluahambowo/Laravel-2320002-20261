@@ -1,0 +1,55 @@
+# Zerops import configuration - Create services from scratch
+project:
+  name: MyMart
+  
+services:
+  - hostname: api
+    type: php-nginx@8.3
+    minContainers: 1
+    maxContainers: 1
+    
+    buildFromGit: https://github.com/cindyclaudyaluahambowo/Laravel-2320002-20261@main
+    
+    build:
+      base: php@8.3
+      buildCommands:
+        - composer install --no-dev --prefer-dist --no-interaction
+        - cp .env.example .env
+      deployFiles:
+        - vendor/
+        - app/
+        - bootstrap/
+        - config/
+        - database/
+        - public/
+        - resources/
+        - routes/
+        - storage/
+        - artisan
+        - composer.json
+        - composer.lock
+        - .env
+        
+    run:
+      prepareCommands:
+        - php artisan key:generate --force
+        - php artisan migrate --force
+        - php artisan db:seed --force
+      
+      envVariables:
+        APP_NAME: MyMartAPI
+        APP_ENV: production
+        APP_DEBUG: false
+        APP_KEY: base64:xbPbbkDtfnA9WBWSM7ZNXLLt3AteDLdCiuR1NsaEB10=
+        LOG_LEVEL: error
+        
+        DB_CONNECTION: mysql
+        DB_HOST: ${db_hostname}
+        DB_PORT: ${db_port}
+        DB_DATABASE: ${db_dbName}
+        DB_USERNAME: ${db_user}
+        DB_PASSWORD: ${db_password}
+        
+        SESSION_DRIVER: database
+        CACHE_STORE: database
+        QUEUE_CONNECTION: database

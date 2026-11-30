@@ -1,32 +1,27 @@
-# Zerops deployment configuration for Laravel - ULTRA SIMPLE
+# Zerops build configuration - For existing service
 zerops:
   - setup: api
     build:
       base: php@8.3
       buildCommands:
         - composer install --no-dev --prefer-dist --no-interaction
-        - cp .env.production .env
+        - cp .env.example .env || true
       deployFiles:
-        - vendor
-        - app
-        - bootstrap
-        - config
-        - database
-        - public
-        - resources
-        - routes
-        - storage
+        - vendor/
+        - app/
+        - bootstrap/
+        - config/
+        - database/
+        - public/
+        - resources/
+        - routes/
+        - storage/
         - artisan
         - composer.json
         - composer.lock
         - .env
-        - .env.production
     run:
       base: php-nginx@8.3
-      ports:
-        - port: 80
-          protocol: http
       prepareCommands:
         - php artisan migrate --force
         - php artisan db:seed --force
-      start: php-fpm

@@ -1,0 +1,27 @@
+# Zerops CLI configuration for direct push
+project: MyMart
+service: api
+
+# Files to upload
+files:
+  - vendor/
+  - app/
+  - bootstrap/
+  - config/
+  - database/
+  - public/
+  - resources/
+  - routes/
+  - storage/
+  - artisan
+  - composer.json
+  - composer.lock
+  - .env.example
+
+# Exclude files
+exclude:
+  - node_modules/
+  - .git/
+  - .env
+  - tests/
+  - .github/
