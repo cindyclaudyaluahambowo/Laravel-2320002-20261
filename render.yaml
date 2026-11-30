@@ -1,0 +1,60 @@
+services:
+  # Laravel Backend
+  - type: web
+    name: mymart-api
+    env: php
+    region: singapore
+    plan: free
+    buildCommand: |
+      composer install --no-dev --optimize-autoloader
+      php artisan config:cache
+      php artisan route:cache
+      php artisan view:cache
+    startCommand: |
+      php artisan migrate --force
+      php artisan db:seed --force
+      php artisan serve --host=0.0.0.0 --port=$PORT
+    envVars:
+      - key: APP_NAME
+        value: MyMartAPI
+      - key: APP_ENV
+        value: production
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_DEBUG
+        value: false
+      - key: LOG_LEVEL
+        value: error
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: mymart-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: mymart-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: mymart-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: mymart-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: mymart-db
+          property: password
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+
+databases:
+  - name: mymart-db
+    databaseName: mymart_database
+    user: mymart_user
+    plan: free
+    region: singapore
