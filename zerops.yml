@@ -1,0 +1,45 @@
+# Zerops deployment configuration for Laravel
+zerops:
+  - setup: api
+    build:
+      base: php@8.3
+      buildCommands:
+        - composer install --no-dev --optimize-autoloader
+        - |
+          if [ ! -f .env ]; then
+            cp .env.example .env
+          fi
+      deployFiles:
+        - vendor
+        - app
+        - bootstrap
+        - config
+        - database
+        - public
+        - resources
+        - routes
+        - storage
+        - artisan
+        - composer.json
+        - composer.lock
+        - .env.example
+    run:
+      base: php-nginx@8.3
+      ports:
+        - port: 80
+          protocol: http
+      prepareCommands:
+        - php artisan config:cache
+        - php artisan route:cache
+        - php artisan view:cache
+      initCommands:
+        - php artisan migrate --force
+        - php artisan db:seed --force
+      envVariables:
+        APP_NAME: MyMartAPI
+        APP_ENV: production
+        APP_DEBUG: false
+        LOG_LEVEL: error
+        SESSION_DRIVER: database
+        CACHE_STORE: database
+        QUEUE_CONNECTION: database
