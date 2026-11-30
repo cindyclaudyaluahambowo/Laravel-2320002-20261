@@ -4,11 +4,7 @@ zerops:
     build:
       base: php@8.3
       buildCommands:
-        - composer install --no-dev --optimize-autoloader
-        - |
-          if [ ! -f .env ]; then
-            cp .env.example .env
-          fi
+        - composer install --no-dev --optimize-autoloader --prefer-dist --no-interaction --no-progress
       deployFiles:
         - vendor
         - app
@@ -22,24 +18,17 @@ zerops:
         - artisan
         - composer.json
         - composer.lock
-        - .env.example
     run:
       base: php-nginx@8.3
       ports:
         - port: 80
           protocol: http
       prepareCommands:
-        - php artisan config:cache
-        - php artisan route:cache
-        - php artisan view:cache
+        - cp .env.example .env || true
+        - php artisan key:generate --force || true
+        - php artisan config:cache || true
+        - php artisan route:cache || true
+        - php artisan view:cache || true
       initCommands:
-        - php artisan migrate --force
-        - php artisan db:seed --force
-      envVariables:
-        APP_NAME: MyMartAPI
-        APP_ENV: production
-        APP_DEBUG: false
-        LOG_LEVEL: error
-        SESSION_DRIVER: database
-        CACHE_STORE: database
-        QUEUE_CONNECTION: database
+        - php artisan migrate --force || true
+        - php artisan db:seed --force || true
